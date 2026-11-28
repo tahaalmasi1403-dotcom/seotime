@@ -47,8 +47,8 @@ jobs:
           }
           EOF2
           cat > app/src/main/AndroidManifest.xml <<'EOF2'
-                    <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-              <uses-permission android:name="android.permission.INTERNET" />
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+                        <uses-permission android:name="android.permission.INTERNET" />
               <application android:label="__APP_NAME__" android:icon="@mipmap/ic_launcher" android:theme="@style/AppTheme" android:usesCleartextTraffic="true">
                   <activity android:name=".MainActivity" android:exported="true">
                       <intent-filter>
@@ -68,42 +68,10 @@ jobs:
               </style>
           </resources>
           EOF2
-          cat > app/src/main/java/com/seotime/app/MainActivity.java <<'EOF2'
-          package com.seotime.app;
-          import android.app.Activity;
-          import android.os.Bundle;
-          import android.webkit.CookieManager;
-          import android.webkit.WebChromeClient;
-          import android.webkit.WebView;
-          import android.webkit.WebViewClient;
-          import android.webkit.WebSettings;
-          public class MainActivity extends Activity {
-                        private static final String APP_URL = "http://127.0.0.1:3000/";
-              private WebView web;
-              @Override public void onCreate(Bundle state) {
-                  super.onCreate(state);
-                  web = new WebView(this);
-                  setContentView(web);
-                  WebSettings s = web.getSettings();
-                  s.setJavaScriptEnabled(true);
-                  s.setDomStorageEnabled(true);
-                  s.setDatabaseEnabled(true);
-                  s.setLoadsImagesAutomatically(true);
-                  s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
-                  CookieManager.getInstance().setAcceptCookie(true);
-                  CookieManager.getInstance().setAcceptThirdPartyCookies(web, false);
-                  web.setWebViewClient(new WebViewClient());
-                  web.setWebChromeClient(new WebChromeClient());
-                  web.loadUrl(APP_URL);
-              }
-              @Override public void onBackPressed() {
-                  if (web != null && web.canGoBack()) web.goBack();
-                  else super.onBackPressed();
-              }
-          }
-          EOF2
-      - name: Name and icon
+      - name: Code, name and icon
         run: |
+          test -f MainActivity.java || { echo "MainActivity.java is missing in repo root"; exit 1; }
+          cp MainActivity.java app/src/main/java/com/seotime/app/MainActivity.java
           test -f icon.png || { echo "icon.png is missing in repo root"; exit 1; }
           sed -i "s/__APP_NAME__/$APP_NAME/" app/src/main/AndroidManifest.xml
           for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
@@ -117,3 +85,4 @@ jobs:
           name: seotime-apk
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
+          
